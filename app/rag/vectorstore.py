@@ -2,7 +2,8 @@ import time
 from pinecone import Pinecone , ServerlessSpec
 #from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
-from langchain_huggingface import HuggingFaceEmbeddings
+# from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.embeddings import FastEmbedEmbeddings
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -24,12 +25,23 @@ EMBEDDING_DIMENSIONS = {
 def get_embedding_dimension() -> int:
     return 384
 
+# def get_embeddings():
+#     global _embeddings
+
+#     if _embeddings is None:
+#         _embeddings = HuggingFaceEmbeddings(
+#             model_name="sentence-transformers/all-MiniLM-L6-v2"
+#         )
+
+#     return _embeddings
+
 def get_embeddings():
     global _embeddings
 
     if _embeddings is None:
-        _embeddings = HuggingFaceEmbeddings(
-            model_name="sentence-transformers/all-MiniLM-L6-v2"
+        _embeddings = FastEmbedEmbeddings(
+            model_name="sentence-transformers/all-MiniLM-L6-v2",
+            threads=2
         )
 
     return _embeddings
