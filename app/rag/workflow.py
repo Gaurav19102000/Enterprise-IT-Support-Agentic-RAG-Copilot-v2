@@ -190,6 +190,14 @@ STRICT EVIDENCE RULES:
     the account may be temporarily locked. Do not suggest a recovery
     action unless the evidence explicitly documents one.
 
+13. For MFA questions, include all three relevant policy details when
+    supported by the evidence:
+    - The systems where MFA is mandatory.
+    - The approved MFA methods.
+    - The restriction on SMS usage.
+    Do not answer with only a list of approved methods when the
+    documentation also specifies where MFA is mandatory.
+
 Before responding, check each factual statement against the evidence.
 Remove any statement that cannot be supported.
 
