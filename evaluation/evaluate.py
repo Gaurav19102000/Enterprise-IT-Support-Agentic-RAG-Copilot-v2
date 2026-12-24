@@ -20,9 +20,15 @@ with open(DATASET_PATH, "r", encoding="utf-8") as file:
 
 # Multiple acceptable expressions for each expected fact
 
+
 FACT_PATTERNS = {
+    # =====================================================
+    # KB-001: PASSWORD RESET
+    # =====================================================
+
     "Use the self-service identity portal": [
-        r"self[-\s]service identity portal"
+        r"self[-\s]service identity portal",
+        r"identity portal.{0,50}self[-\s]service",
     ],
 
     "Passwords must be at least 14 characters": [
@@ -50,6 +56,200 @@ FACT_PATTERNS = {
         r"never share.{0,100}(?:password|mfa)",
         r"do not share.{0,100}(?:password|mfa)",
         r"don't share.{0,100}(?:password|mfa)",
+    ],
+
+    # =====================================================
+    # KB-002: VPN ACCESS
+    # =====================================================
+
+    "Employees outside office must use company VPN before internal systems": [
+        r"(?:outside|away from|outside of) (?:the )?office.{0,120}(?:company )?vpn",
+        r"(?:company )?vpn.{0,120}(?:before accessing|before using|to access) internal systems",
+    ],
+
+    "Install NovaSecure VPN from internal Software Portal": [
+        r"novasecure vpn.{0,100}(?:software portal|internal portal)",
+        r"(?:software portal|internal portal).{0,100}novasecure vpn",
+    ],
+
+    "Sign in using company email and password": [
+        r"(?:sign|log) in.{0,100}company email.{0,60}password",
+        r"company email.{0,60}password.{0,100}(?:sign|log) in",
+    ],
+
+    "Complete MFA": [
+        r"(?:complete|perform|finish|pass).{0,30}mfa",
+        r"mfa.{0,30}(?:verification|authentication)",
+        r"multi[- ]factor authentication",
+    ],
+
+    "Choose closest corporate gateway": [
+        r"(?:choose|select|connect to).{0,50}(?:closest|nearest).{0,50}corporate gateway",
+        r"corporate gateway.{0,50}(?:closest|nearest)",
+    ],
+
+    "If failure check internet, restart client, try another gateway": [
+        r"(?:check|verify).{0,40}internet.{0,150}restart.{0,60}(?:vpn )?client.{0,150}(?:another|different).{0,40}gateway",
+        r"restart.{0,60}(?:vpn )?client.{0,150}(?:try|select).{0,40}(?:another|different).{0,40}gateway",
+    ],
+
+    "Do not disable endpoint security or firewall": [
+        r"(?:do not|don't|never|must not).{0,60}(?:disable|turn off).{0,60}(?:endpoint security|firewall)",
+        r"(?:endpoint security|firewall).{0,60}(?:must remain enabled|should remain enabled)",
+    ],
+
+    "If continues open IT ticket with screenshot": [
+        r"(?:open|create|raise|submit).{0,60}(?:an )?it ticket.{0,100}screenshot",
+        r"it ticket.{0,100}screenshot",
+        r"screenshot.{0,100}it ticket",
+    ],
+
+    # =====================================================
+    # KB-003: MFA METHODS
+    # =====================================================
+
+    "MFA is mandatory for email, VPN, cloud administration, and other protected systems": [
+        r"mfa.{0,150}(?:mandatory|required).{0,200}(?:email|vpn)",
+        r"(?:email|vpn).{0,150}(?:mandatory|required).{0,100}mfa",
+        r"multi[- ]factor authentication.{0,100}(?:email|vpn)",
+    ],
+
+    "The company authenticator app is an approved MFA method": [
+        r"(?:approved|authorized|supported).{0,60}(?:company )?authenticator app",
+        r"(?:company )?authenticator app.{0,60}(?:approved|authorized|supported)",
+    ],
+
+    "Registered hardware keys are an approved MFA method": [
+        r"(?:approved|authorized|supported).{0,60}registered hardware keys",
+        r"registered hardware keys.{0,60}(?:approved|authorized|supported)",
+    ],
+
+    "SMS is allowed only when explicitly enabled as a recovery method": [
+        r"sms.{0,100}(?:only|solely).{0,100}(?:explicitly enabled|enabled).{0,60}recovery",
+        r"sms.{0,100}recovery method.{0,100}(?:explicitly enabled|enabled)",
+        r"(?:explicitly enabled|enabled).{0,100}sms.{0,60}recovery",
+    ],
+
+    # =====================================================
+    # KB-004: SOFTWARE INSTALLATION
+    # =====================================================
+
+    "Install business software only from company Software Portal": [
+        r"(?:install|download).{0,100}business software.{0,100}(?:only|exclusively).{0,100}software portal",
+        r"software portal.{0,100}(?:only|exclusively).{0,100}business software",
+    ],
+
+    "Unlisted software requires manager approval": [
+        r"(?:unlisted|not listed|not available).{0,100}software.{0,100}manager approval",
+        r"manager approval.{0,100}(?:unlisted|not listed)",
+    ],
+
+    "Unlisted software requires IT security review": [
+        r"(?:unlisted|not listed|not available).{0,100}software.{0,100}it security review",
+        r"it security review.{0,100}(?:unlisted|not listed)",
+    ],
+
+    "Admin access is not granted simply to install unapproved apps": [
+        r"(?:admin|administrator) access.{0,120}(?:not granted|not provided|cannot be granted).{0,100}(?:install|unapproved)",
+        r"(?:install|installation).{0,100}unapproved.{0,100}(?:admin|administrator) access",
+    ],
+
+    # =====================================================
+    # KB-005: LOST OR STOLEN LAPTOP
+    # =====================================================
+
+    "Immediately report a lost or stolen laptop to IT Service Desk and manager": [
+        r"(?:immediately|right away|as soon as possible).{0,120}(?:report|notify).{0,120}it service desk.{0,100}manager",
+        r"(?:report|notify).{0,100}it service desk.{0,100}manager",
+        r"it service desk.{0,100}manager.{0,100}(?:lost|stolen) laptop",
+    ],
+
+    "Provide the asset tag if available": [
+        r"(?:provide|share|include).{0,50}asset tag",
+        r"asset tag.{0,50}(?:if available|when available)",
+    ],
+
+    "Provide the laptop's last known location": [
+        r"(?:provide|share|include|report).{0,60}last known location",
+        r"last known location",
+    ],
+
+    "IT initiates device lock or wipe": [
+        r"it.{0,100}(?:initiate|begin|perform|start).{0,60}(?:device )?(?:lock|wipe)",
+        r"(?:device )?(?:lock|wipe).{0,100}it",
+    ],
+
+    "IT coordinates with Security": [
+        r"it.{0,100}coordinat(?:e|es|ing).{0,60}security",
+        r"security.{0,100}it.{0,60}coordinat",
+    ],
+
+    "Employees should not attempt remote recovery themselves": [
+        r"(?:do not|don't|should not|must not|never).{0,100}(?:attempt|try).{0,60}(?:remote )?recovery",
+        r"(?:remote )?recovery.{0,100}(?:yourself|themselves|on your own)",
+    ],
+
+    # =====================================================
+    # KB-006: IT TICKET PRIORITIES
+    # =====================================================
+
+    "P1 means a company-wide outage or critical security issue": [
+        r"p1.{0,100}(?:company[- ]wide outage|critical security)",
+        r"(?:company[- ]wide outage|critical security).{0,100}p1",
+    ],
+
+    "P2 means major teams are blocked without a workaround": [
+       r"p2.{0,120}(?:major teams?|team).{0,100}(?:are )?blocked.{0,100}(?:no|without) a? workaround",
+       r"major teams?.{0,100}(?:are )?blocked.{0,100}p2",
+    ],
+    "P3 means an individual user is blocked or degraded with a limited workaround": [
+        r"p3.{0,150}(?:individual user|single user).{0,100}(?:blocked|degraded).{0,100}(?:limited )?workaround",
+        r"individual user.{0,100}(?:blocked|degraded).{0,100}p3",
+    ],
+
+    "P4 means standard requests, information, or low-impact issues": [
+        r"p4.{0,120}(?:standard request|information|low impact)",
+        r"(?:standard request|low impact).{0,100}p4",
+    ],
+
+    # =====================================================
+    # KB-007: EMAIL TROUBLESHOOTING
+    # =====================================================
+
+    "Determine whether one user or multiple users are affected": [
+        r"(?:determine|check|identify).{0,100}(?:one|single) user.{0,100}(?:multiple|several|many) users",
+        r"(?:one|single) user.{0,100}(?:multiple|several|many) users",
+        r"(?:multiple|several|many) users.{0,100}(?:one|single) user",
+    ],
+
+    "Check network and service dashboard": [
+        r"(?:check|verify).{0,60}network.{0,100}service dashboard",
+        r"service dashboard.{0,100}network",
+    ],
+
+    "For a single user, sign out and sign back in": [
+        r"(?:single|one) user.{0,100}(?:sign|log) out.{0,100}(?:sign|log) in",
+        r"(?:sign|log) out.{0,100}(?:sign|log) back in",
+    ],
+
+    "Verify mailbox quota": [
+        r"(?:check|verify|review).{0,40}mailbox quota",
+        r"mailbox quota",
+    ],
+
+    "Test the web client": [
+        r"(?:test|try|check).{0,40}web client",
+        r"web client.{0,40}(?:test|try)",
+    ],
+
+    "For a widespread incident, do not ask every user to reinstall the email app": [
+        r"(?:widespread|company[- ]wide|multiple[- ]user).{0,150}(?:do not|don't|should not).{0,100}reinstall",
+        r"(?:do not|don't|should not).{0,100}(?:ask|tell).{0,100}(?:every|each|all) users.{0,100}reinstall",
+    ],
+
+    "Escalate suspected service incidents": [
+        r"(?:escalate|raise|report).{0,100}(?:suspected|potential).{0,60}service incident",
+        r"(?:suspected|potential).{0,60}service incident.{0,100}escalat",
     ],
 }
 

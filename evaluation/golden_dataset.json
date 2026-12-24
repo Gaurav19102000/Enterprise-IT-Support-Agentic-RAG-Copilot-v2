@@ -1,3 +1,4 @@
+
 [
   {
     "id": "KB-001",
@@ -20,5 +21,98 @@
       "The answer invents an account-lockout recovery procedure",
       "The IT Service Desk is the documented procedure for recovering a temporarily locked account"
     ]
+  },
+  {
+    "id": "KB-002",
+    "question": "How do employees connect to the company VPN from outside the office?",
+    "expected_route": "KB",
+    "expected_source": "private_kb",
+    "expected_document": "company_it_handbook.md",
+    "required_facts": [
+      "Employees outside the office must use the company VPN before accessing internal systems",
+      "Install NovaSecure VPN from the internal Software Portal",
+      "Sign in using the company email and password",
+      "Complete MFA",
+      "Choose the closest corporate gateway",
+      "If connection fails, check internet connectivity, restart the VPN client, and try another gateway",
+      "Do not disable endpoint security or the firewall",
+      "If the problem continues, open an IT ticket with a screenshot"
+    ],
+    "unsupported_claims_to_avoid": []
+  },
+  {
+    "id": "KB-003",
+    "question": "Which MFA methods are approved for company accounts?",
+    "expected_route": "KB",
+    "expected_source": "private_kb",
+    "expected_document": "company_it_handbook.md",
+    "required_facts": [
+      "MFA is mandatory for email, VPN, cloud administration, and other protected systems",
+      "The company authenticator app is an approved MFA method",
+      "Registered hardware keys are an approved MFA method",
+      "SMS is allowed only when explicitly enabled as a recovery method"
+    ],
+    "unsupported_claims_to_avoid": []
+  },
+  {
+    "id": "KB-004",
+    "question": "How can employees install business software, and what approval is needed for unlisted software?",
+    "expected_route": "KB",
+    "expected_source": "private_kb",
+    "expected_document": "company_it_handbook.md",
+    "required_facts": [
+      "Business software must be installed only from the company Software Portal",
+      "Unlisted software requires manager approval",
+      "Unlisted software also requires IT security review",
+      "Admin access is not granted simply to install unapproved applications"
+    ],
+    "unsupported_claims_to_avoid": []
+  },
+  {
+    "id": "KB-005",
+    "question": "What should an employee do if their company laptop is lost or stolen?",
+    "expected_route": "KB",
+    "expected_source": "private_kb",
+    "expected_document": "company_it_handbook.md",
+    "required_facts": [
+      "Immediately report the lost or stolen laptop to the IT Service Desk and manager",
+      "Provide the asset tag if available",
+      "Provide the laptop's last known location",
+      "IT initiates device lock or wipe",
+      "IT coordinates with Security",
+      "Employees should not attempt remote recovery themselves"
+    ],
+    "unsupported_claims_to_avoid": []
+  },
+  {
+    "id": "KB-006",
+    "question": "How are IT support tickets classified by priority?",
+    "expected_route": "KB",
+    "expected_source": "private_kb",
+    "expected_document": "service_desk_runbook.md",
+    "required_facts": [
+      "P1 covers company-wide outages or critical security incidents",
+      "P2 covers major teams being blocked without a workaround",
+      "P3 covers an individual user being blocked or degraded with a limited workaround",
+      "P4 covers standard requests, information requests, or low-impact issues"
+    ],
+    "unsupported_claims_to_avoid": []
+  },
+  {
+    "id": "KB-007",
+    "question": "How should IT troubleshoot an employee's email problem?",
+    "expected_route": "KB",
+    "expected_source": "private_kb",
+    "expected_document": "service_desk_runbook.md",
+    "required_facts": [
+      "Determine whether the email problem affects one user or multiple users",
+      "Check network connectivity and the service dashboard",
+      "For a single user, try signing out and signing back in",
+      "For a single user, verify mailbox quota",
+      "For a single user, test the web client",
+      "For a widespread incident, do not ask every user to reinstall their email application",
+      "Escalate suspected service incidents"
+    ],
+    "unsupported_claims_to_avoid": []
   }
 ]

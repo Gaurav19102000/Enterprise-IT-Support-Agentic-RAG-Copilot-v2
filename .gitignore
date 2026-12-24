@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local application database
+data/audit.db
+data/audit.db-journal
+
+# Generated evaluation results
+evaluation/semantic_results.json
+evaluation/semantic_results.tmp
