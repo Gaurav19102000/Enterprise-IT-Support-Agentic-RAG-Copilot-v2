@@ -1,0 +1,24 @@
+[
+  {
+    "id": "KB-001",
+    "question": "How do employees reset their company password?",
+    "expected_route": "KB",
+    "expected_source": "private_kb",
+    "expected_document": "company_it_handbook.md",
+    "required_facts": [
+      "Use the self-service identity portal",
+      "Passwords must be at least 14 characters",
+      "Five failed login attempts may temporarily lock the account",
+      "Contact the IT Service Desk if self-service reset fails",
+      "Never share passwords or MFA codes"
+    ],
+    "unsupported_claims_to_avoid": [
+      "The user must authenticate using their current password",
+      "The portal sends a confirmation email",
+      "A specific password complexity requirement applies",
+      "The employee must wait for the account lock to expire",
+      "The answer invents an account-lockout recovery procedure",
+      "The IT Service Desk is the documented procedure for recovering a temporarily locked account"
+    ]
+  }
+]

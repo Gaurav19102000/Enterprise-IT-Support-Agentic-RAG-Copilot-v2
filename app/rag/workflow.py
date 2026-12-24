@@ -154,22 +154,83 @@ Question: {state['question']}
         "trace": add_trace(state, f"Query rewrite → {rewritten}"),
     }
 
+
 def generate_from_kb(state: AgentState):
-    context = "\n\n".join(f"[Source: {d.metadata.get('source','unknown')}]\n{d.page_content}" for d in state["kb_docs"])
+    context = "\n\n".join(
+        f"[Source: {d.metadata.get('source', 'unknown')}]\n{d.page_content}"
+        for d in state["kb_docs"]
+    )
+
     answer = llm().invoke(f"""
-You are an enterprise IT support copilot. Answer ONLY from the private company KB below.
-Be concise, actionable, and safe. If steps are present, present them clearly.
-Do not invent policy details. Mention that the answer is based on the company's private knowledge base.
-Question: {state['question']}\n\nPrivate KB:\n{context}
+You are an enterprise IT support copilot.
+
+Your task is to answer the employee's question using ONLY
+the private company knowledge-base evidence provided below.
+
+STRICT EVIDENCE RULES:
+1. Every factual and procedural claim must be supported by the provided evidence.
+2. Do not invent URLs, portal addresses, buttons, authentication steps,
+   confirmation emails, confirmation screens, waiting periods, or procedures.
+3. Do not assume standard IT practices apply to this company.
+4. Do not introduce password complexity requirements unless explicitly
+   documented in the evidence.
+5. Do not turn a possibility into a certainty.
+   Preserve qualifiers such as "may", "must", and "should".
+6. If a requested detail is not documented, explicitly say:
+   "This detail is not specified in the available company documentation."
+7. Do not add steps merely to make the answer appear more complete.
+8. Preserve important warnings and security instructions from the evidence.
+9. Be concise, clear, and actionable.
+10. Mention that the answer is based on the company's private knowledge base.
+11. Do not infer that the IT Service Desk can resolve an account lockout
+    merely because the documentation says to contact the Service Desk
+    when self-service password recovery fails.
+
+12. When mentioning a temporary account lockout, state only that
+    the account may be temporarily locked. Do not suggest a recovery
+    action unless the evidence explicitly documents one.
+
+Before responding, check each factual statement against the evidence.
+Remove any statement that cannot be supported.
+
+STRICT FAITHFULNESS RULES:
+- Use only facts explicitly supported by the retrieved documents.
+- Do not invent procedures, remedies, waiting periods, or next steps.
+- If a document says an account may be temporarily locked, state only that.
+- Do not tell employees to wait for the lock to expire or describe an unlock procedure unless the retrieved documents explicitly provide that instruction.
+- If the documents do not explain what to do next, do not guess.
+
+- Do not assume that a general IT Service Desk contact instruction applies to account lockout recovery.
+- Do not connect two separate facts into a procedure unless the retrieved documents explicitly establish that connection.
+Question:
+{state['question']}
+
+Private KB evidence:
+{context}
+
+Provide the final answer:
 """).content
+
     citations = []
     seen = set()
+
     for d in state["kb_docs"]:
         src = d.metadata.get("source", "Private KB")
+
         if src not in seen:
             seen.add(src)
-            citations.append({"title": src.split("/")[-1], "url": "", "type": "private_kb"})
-    return {"answer": answer, "source_used": "private_kb", "citations": citations, "trace": add_trace(state, "Answer generation → PRIVATE KB")}
+            citations.append({
+                "title": src.split("/")[-1],
+                "url": "",
+                "type": "private_kb"
+            })
+
+    return {
+        "answer": answer,
+        "source_used": "private_kb",
+        "citations": citations,
+        "trace": add_trace(state, "Answer generation → PRIVATE KB")
+    }
 
 def generate_from_web(state: AgentState):
     answer = llm().invoke(f"""
@@ -227,7 +288,7 @@ def build_graph():
 
 agent_graph = build_graph()
 
-def ask(question: str):
+def ask(question: str,callbacks=None):
     initial: AgentState = {
         "question": question,
         "current_query": question,
@@ -242,4 +303,7 @@ def ask(question: str):
         "citations": [],
         "node_timings": [],
     }
-    return agent_graph.invoke(initial)
+    return agent_graph.invoke(
+    initial,
+    config={"callbacks": callbacks or []},
+)

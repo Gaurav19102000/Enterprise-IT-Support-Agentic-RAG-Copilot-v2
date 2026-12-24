@@ -27,10 +27,15 @@ def init_db() -> None:
     }
 
     new_columns = {
-        "request_id": "TEXT",
-        "total_latency_ms": "REAL",
-        "node_timings_json": "TEXT",
-        "status": "TEXT",
+    "request_id": "TEXT",
+    "total_latency_ms": "REAL",
+    "node_timings_json": "TEXT",
+    "status": "TEXT",
+    "model": "TEXT",
+    "input_tokens": "INTEGER",
+    "output_tokens": "INTEGER",
+    "total_tokens": "INTEGER",
+    "estimated_cost_usd": "REAL",
     }
 
     for column, column_type in new_columns.items():
@@ -50,6 +55,11 @@ def write_audit(
     total_latency_ms: float = None,
     node_timings: list[dict] = None,
     status: str = "success",
+    model: str = None,
+    input_tokens: int = None,
+    output_tokens: int = None,
+    total_tokens: int = None,
+    estimated_cost_usd: float = None,
 ) -> None:
 
     con = sqlite3.connect(settings.audit_db_path)
@@ -65,9 +75,14 @@ def write_audit(
                 request_id,
                 total_latency_ms,
                 node_timings_json,
-                status
+                status,
+                model,
+                input_tokens,
+                output_tokens,
+                total_tokens,
+                estimated_cost_usd
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 datetime.now(timezone.utc).isoformat(),
@@ -78,9 +93,13 @@ def write_audit(
                 total_latency_ms,
                 json.dumps(node_timings or []),
                 status,
+                model,
+                input_tokens,
+                output_tokens,
+                total_tokens,
+                estimated_cost_usd,
             ),
         )
-
         con.commit()
 
     finally:

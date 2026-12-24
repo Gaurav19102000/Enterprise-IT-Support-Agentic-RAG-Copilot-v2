@@ -8,6 +8,7 @@ from app.rag.workflow import ask
 from app.rag.vectorstore import add_documents 
 from app.services.ingetion import load_file, chunk_documents, SUPPORTED
 from app.services.audit import write_audit
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 
 router = APIRouter(prefix="/api")
 settings = get_settings()
@@ -27,7 +28,29 @@ def chat(payload: ChatRequest):
     start_time = time.perf_counter()
 
     try:
-        result = ask(payload.question)
+        usage_callback = UsageMetadataCallbackHandler()
+
+        result = ask(
+            payload.question,
+            callbacks=[usage_callback],
+        )
+
+        usage = usage_callback.usage_metadata.get(settings.groq_model, {})
+
+        input_tokens = usage.get("input_tokens", 0)
+        output_tokens = usage.get("output_tokens", 0)
+        total_tokens = usage.get("total_tokens", 0)
+
+        estimated_cost_usd = None
+
+        if usage:
+            estimated_cost_usd = round(
+                (
+                    input_tokens * settings.groq_input_cost_per_million
+                    + output_tokens * settings.groq_output_cost_per_million
+                ) / 1_000_000,
+                8,
+            )
 
         total_latency_ms = round(
             (time.perf_counter() - start_time) * 1000, 2
@@ -41,6 +64,11 @@ def chat(payload: ChatRequest):
             total_latency_ms=total_latency_ms,
             node_timings=result.get("node_timings", []),
             status="success",
+            model=settings.groq_model,
+            input_tokens=input_tokens if usage else None,
+            output_tokens=output_tokens if usage else None,
+            total_tokens=total_tokens if usage else None,
+            estimated_cost_usd=estimated_cost_usd,
         )
 
         return {

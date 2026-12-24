@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     pinecone_namespace: str = "company-it-kb"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     groq_model: str = "openai/gpt-oss-120b"
+    groq_input_cost_per_million: float = 0.33
+    groq_output_cost_per_million: float = 0.71
     top_k: int = 4
     max_retries: int = 1
     admin_api_key: str = "change-me"
