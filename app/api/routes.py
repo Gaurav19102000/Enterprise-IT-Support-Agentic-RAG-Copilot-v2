@@ -1,4 +1,6 @@
 from pathlib import Path
+import time
+import uuid
 from fastapi import APIRouter, UploadFile, File, HTTPException, Header
 from pydantic import BaseModel, Field
 from app.core.config import get_settings
@@ -21,9 +23,25 @@ def health():
 
 @router.post("/chat")
 def chat(payload: ChatRequest):
+    request_id = str(uuid.uuid4())
+    start_time = time.perf_counter()
+
     try:
         result = ask(payload.question)
-        write_audit(payload.question, result["source_used"], result.get("trace", []))
+
+        total_latency_ms = round(
+            (time.perf_counter() - start_time) * 1000, 2
+        )
+
+        write_audit(
+            question=payload.question,
+            source_used=result["source_used"],
+            trace=result.get("trace", []),
+            request_id=request_id,
+            total_latency_ms=total_latency_ms,
+            node_timings=result.get("node_timings", []),
+            status="success",
+        )
 
         return {
             "answer": result["answer"],
@@ -31,12 +49,10 @@ def chat(payload: ChatRequest):
             "trace": result.get("trace", []),
             "citations": result.get("citations", []),
             "rewritten_query": result.get("current_query", payload.question),
-
         }
 
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
-
 
 
 @router.post("/ingest")

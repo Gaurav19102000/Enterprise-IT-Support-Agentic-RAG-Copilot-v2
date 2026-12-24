@@ -1,4 +1,5 @@
 import logging
+import time
 from typing import Literal
 from langchain_groq import ChatGroq
 from langchain_tavily import TavilySearch
@@ -45,6 +46,31 @@ def web_search_tool():
 
 def add_trace(state: AgentState, message: str):
     return [*state.get("trace", []), message]
+
+def timed_node(node_name: str, node_fn):
+    def wrapper(state: AgentState):
+        start_time = time.perf_counter()
+
+        updates = node_fn(state)
+
+        duration_ms = round(
+            (time.perf_counter() - start_time) * 1000, 2
+        )
+
+        timings = [
+            *state.get("node_timings", []),
+            {
+                "node": node_name,
+                "duration_ms": duration_ms,
+            },
+        ]
+
+        return {
+            **updates,
+            "node_timings": timings,
+        }
+
+    return wrapper
 
 def route_question(state: AgentState):
     router = llm().with_structured_output(RouteDecision, method="json_mode")
@@ -178,7 +204,7 @@ def build_graph():
         "direct_answer": direct_answer,
         "insufficient": insufficient,
     }.items():
-        graph.add_node(name, fn)
+        graph.add_node(name, timed_node(name, fn))
 
     graph.add_edge(START, "route_question")
     graph.add_conditional_edges("route_question", route_after_router, {
@@ -214,5 +240,6 @@ def ask(question: str):
         "retry_count": 0,
         "trace": [],
         "citations": [],
+        "node_timings": [],
     }
     return agent_graph.invoke(initial)
