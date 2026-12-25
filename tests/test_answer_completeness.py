@@ -48,6 +48,42 @@ class TestAnswerCompleteness(unittest.TestCase):
         self.assertIn("registered hardware keys", result["answer"])
         self.assertIn("recovery method", result["answer"])
 
+    @patch("app.rag.workflow.llm")
+    def test_procedural_prompt_requires_all_relevant_policy_details(
+        self, mock_llm
+    ):
+        mock_response = MagicMock()
+        mock_response.content = (
+            "Employees working outside the office must use the company VPN "
+            "before accessing internal systems."
+        )
+
+        mock_llm.return_value.invoke.return_value = mock_response
+
+        state = {
+            "question": "How do employees connect to the company VPN?",
+            "kb_docs": [
+                MagicMock(
+                    metadata={"source": "company_it_handbook.md"},
+                    page_content=(
+                        "Employees working outside the office must use "
+                        "the company VPN before accessing internal systems."
+                    ),
+                )
+            ],
+            "trace": [],
+        }
+
+        workflow.generate_from_kb(state)
+
+        prompt = mock_llm.return_value.invoke.call_args.args[0]
+
+        self.assertIn("For procedural questions", prompt)
+        self.assertIn("policy requirements", prompt)
+        self.assertIn("prerequisites", prompt)
+        self.assertIn("documented steps", prompt)
+        self.assertIn("security warnings", prompt)
+        self.assertIn("important policy requirement", prompt)
 
 if __name__ == "__main__":
     unittest.main()

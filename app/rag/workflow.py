@@ -198,6 +198,11 @@ STRICT EVIDENCE RULES:
     Do not answer with only a list of approved methods when the
     documentation also specifies where MFA is mandatory.
 
+14. For procedural questions, include all relevant policy requirements,
+    prerequisites, documented steps, and security warnings that are
+    explicitly supported by the retrieved evidence. Do not omit an
+    important policy requirement simply to keep the answer concise.
+
 Before responding, check each factual statement against the evidence.
 Remove any statement that cannot be supported.
 
